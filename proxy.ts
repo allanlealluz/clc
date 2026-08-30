@@ -1,19 +1,19 @@
-// proxy.ts
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { auth } from '@/lib/auth';
 
-export function proxy(request: NextRequest) {
-  // Comentado temporariamente para você conseguir acessar o /admin enquanto desenvolve
-  // const token = request.cookies.get('auth_token')?.value;
-  // if (request.nextUrl.pathname.startsWith('/admin') && !token) {
-  //   return NextResponse.redirect(new URL('/', request.url));
-  // }
+export default auth((req) => {
+  if (!req.nextUrl.pathname.startsWith('/admin')) return;
 
-  return NextResponse.next();
-}
+  if (!req.auth) {
+    const loginUrl = new URL('/login', req.url);
+    loginUrl.searchParams.set('callbackUrl', req.nextUrl.pathname);
+    return NextResponse.redirect(loginUrl);
+  }
 
-// Exportação padrão obrigatória no Next.js
-export default proxy;
+  if (!req.auth.user?.isAdmin) {
+    return NextResponse.redirect(new URL('/', req.url));
+  }
+});
 
 export const config = {
   matcher: ['/admin/:path*'],

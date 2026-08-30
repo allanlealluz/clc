@@ -1,7 +1,7 @@
-// context/AuthContext.tsx
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext } from 'react';
+import { SessionProvider, useSession, signOut } from 'next-auth/react';
 
 export interface Usuario {
   id: string;
@@ -13,50 +13,37 @@ export interface Usuario {
 interface AuthContextType {
   usuario: Usuario | null;
   carregando: boolean;
-  loginComGoogleSucesso: (dadosGoogle: { sub: string; name: string; email: string; picture: string }) => void;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [carregando, setCarregando] = useState(true);
+function AuthBridge({ children }: { children: React.ReactNode }) {
+  const { data: session, status } = useSession();
 
-  useEffect(() => {
-    try {
-      const usuarioSalvo = localStorage.getItem('@clc:usuario');
-      if (usuarioSalvo && usuarioSalvo !== 'undefined') {
-        setUsuario(JSON.parse(usuarioSalvo));
+  const usuario: Usuario | null = session?.user
+    ? {
+        id: session.user.id,
+        nome: session.user.name ?? '',
+        email: session.user.email ?? '',
+        avatar: session.user.image ?? undefined,
       }
-    } catch (e) {
-      localStorage.removeItem('@clc:usuario');
-    } finally {
-      setCarregando(false);
-    }
-  }, []);
-
-  const loginComGoogleSucesso = (dados: { sub: string; name: string; email: string; picture: string }) => {
-    const usuarioAutenticado: Usuario = {
-      id: dados.sub, // ID único fornecido pelo Google
-      nome: dados.name,
-      email: dados.email,
-      avatar: dados.picture,
-    };
-
-    setUsuario(usuarioAutenticado);
-    localStorage.setItem('@clc:usuario', JSON.stringify(usuarioAutenticado));
-  };
-
-  const logout = () => {
-    setUsuario(null);
-    localStorage.removeItem('@clc:usuario');
-  };
+    : null;
 
   return (
-    <AuthContext.Provider value={{ usuario, carregando, loginComGoogleSucesso, logout }}>
+    <AuthContext.Provider
+      value={{ usuario, carregando: status === 'loading', logout: () => signOut({ callbackUrl: '/' }) }}
+    >
       {children}
     </AuthContext.Provider>
+  );
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <SessionProvider>
+      <AuthBridge>{children}</AuthBridge>
+    </SessionProvider>
   );
 }
 
