@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
-import { listarPedidosDoUsuario, type Pedido } from '@/lib/pedidos';
+import { listarPedidosDoUsuario, marcarPedidoPago, type Pedido } from '@/lib/pedidos';
+import { getStripe } from '@/lib/stripe';
+import LimparCarrinho from '@/components/LimparCarrinho';
 import { ENDERECO_RETIRADA_FIXO } from '@/lib/constants';
 
 const STATUS_LABEL: Record<Pedido['status'], string> = {
@@ -23,11 +25,29 @@ const STATUS_STYLES: Record<Pedido['status'], string> = {
 export default async function MeusPedidosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sucesso?: string }>;
+  searchParams: Promise<{ session_id?: string }>;
 }) {
-  const { sucesso } = await searchParams;
+  const { session_id } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect('/login');
+
+  // Só confirma o pagamento (e limpa o carrinho) se a Stripe disser que a sessão foi paga.
+  let pedidoConfirmado: string | null = null;
+  if (session_id) {
+    const stripe = getStripe();
+    if (stripe) {
+      try {
+        const sessao = await stripe.checkout.sessions.retrieve(session_id);
+        const pedidoId = sessao.metadata?.pedidoId ?? sessao.client_reference_id;
+        if (sessao.payment_status === 'paid' && pedidoId) {
+          pedidoConfirmado = pedidoId;
+          await marcarPedidoPago(pedidoId, String(sessao.payment_intent ?? sessao.id));
+        }
+      } catch {
+        // Sessão inválida ou expirada: não confirma nada.
+      }
+    }
+  }
 
   const pedidos = await listarPedidosDoUsuario(session.user.id);
 
@@ -35,10 +55,14 @@ export default async function MeusPedidosPage({
     <div className="max-w-4xl mx-auto p-6 md:p-8 space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">Meus Pedidos</h1>
 
-      {sucesso === 'true' && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-800">
-          ✅ Pagamento confirmado! Seu pedido foi registrado e estará disponível para retirada em breve.
-        </div>
+      {pedidoConfirmado && (
+        <>
+          <LimparCarrinho />
+          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-800">
+            ✅ Pagamento confirmado! Pedido <strong>#CLC-{pedidoConfirmado.slice(0, 6).toUpperCase()}</strong> registrado e
+            estará disponível para retirada em breve.
+          </div>
+        </>
       )}
 
       {pedidos === null && (

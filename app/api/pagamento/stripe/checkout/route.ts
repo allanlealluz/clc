@@ -55,7 +55,7 @@ export async function POST(req: Request) {
             product_data: { name: item.nome },
           },
         })),
-        success_url: `${origem}/pedidos?sucesso=true`,
+        success_url: `${origem}/pedidos?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origem}/checkout`,
       });
 
