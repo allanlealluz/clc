@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ferramentas de agentes/IA e artefatos de deploy locais:
+    ".agents/**",
+    ".vercel/**",
   ]),
 ]);
 

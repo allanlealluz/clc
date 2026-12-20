@@ -1,163 +1,165 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { ENDERECO_RETIRADA_FIXO } from '@/lib/constants';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-interface PixResponse {
-  idPagamento: string;
-  status: string;
-  pixCopiaECola: string;
-  qrCodeBase64: string;
+function Etapas({ atual }: { atual: 1 | 2 }) {
+  const etapas = ['Carrinho', 'Pagamento', 'Confirmação'];
+  return (
+    <ol className="flex items-center gap-2 text-xs font-semibold">
+      {etapas.map((etapa, i) => {
+        const numero = i + 1;
+        const ativa = numero === atual;
+        const concluida = numero < atual;
+        return (
+          <li key={etapa} className="flex items-center gap-2">
+            <span
+              className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                ativa
+                  ? 'bg-violet-600 text-white'
+                  : concluida
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-slate-100 text-slate-400'
+              }`}
+            >
+              {concluida ? '✓' : numero}
+            </span>
+            <span className={ativa ? 'text-slate-900' : 'text-slate-400'}>{etapa}</span>
+            {i < etapas.length - 1 && <span className="mx-1 h-px w-6 bg-slate-200" />}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 export default function CheckoutPage() {
-  const { valorTotal, limparCarrinho, itens } = useCart();
+  const { valorTotal, itens } = useCart();
   const { usuario } = useAuth();
-  const router = useRouter();
 
   const [processando, setProcessando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [pix, setPix] = useState<PixResponse | null>(null);
-  const [copiado, setCopiado] = useState(false);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
 
   if (!usuario) {
     return (
-      <div className="max-w-md mx-auto my-16 p-8 bg-white rounded-2xl shadow-sm border border-gray-200 text-center space-y-4">
-        <h2 className="text-xl font-bold text-gray-900">Autenticação Necessária</h2>
-        <p className="text-gray-600 text-sm">Você precisa estar logado para realizar o pagamento.</p>
-        <Link href="/login" className="block w-full py-3 bg-purple-600 text-white font-bold rounded-xl text-sm hover:bg-purple-700 transition">
-          Ir para Login
+      <div className="mx-auto my-16 max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-50 text-2xl">🔐</div>
+        <h2 className="text-xl font-bold text-slate-900">Entre para continuar</h2>
+        <p className="text-sm text-slate-600">Você precisa estar logado para realizar o pagamento.</p>
+        <Link
+          href="/login"
+          className="block w-full rounded-full bg-violet-600 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+        >
+          Ir para login
         </Link>
       </div>
     );
   }
 
-  if (itens.length === 0 && !pix) {
+  if (itens.length === 0) {
     return (
-      <div className="max-w-md mx-auto my-16 p-8 bg-white rounded-2xl shadow-sm border border-gray-200 text-center space-y-4">
-        <h2 className="text-xl font-bold text-gray-900">Carrinho vazio</h2>
-        <p className="text-gray-600 text-sm">Adicione produtos ao carrinho antes de finalizar a compra.</p>
-        <Link href="/produtos" className="block w-full py-3 bg-purple-600 text-white font-bold rounded-xl text-sm hover:bg-purple-700 transition">
-          Ver Produtos
+      <div className="mx-auto my-16 max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-50 text-2xl">🛒</div>
+        <h2 className="text-xl font-bold text-slate-900">Carrinho vazio</h2>
+        <p className="text-sm text-slate-600">Adicione produtos ao carrinho antes de finalizar a compra.</p>
+        <Link
+          href="/produtos"
+          className="block w-full rounded-full bg-violet-600 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+        >
+          Ver produtos
         </Link>
       </div>
     );
   }
 
-  const iniciarPolling = (idPagamento: string) => {
-    pollRef.current = setInterval(async () => {
-      try {
-        const res = await fetch(`/api/pagamento/pix/status?id=${idPagamento}`);
-        const data = await res.json();
-        if (data.status === 'approved') {
-          if (pollRef.current) clearInterval(pollRef.current);
-          limparCarrinho();
-          router.push('/pedidos?sucesso=true');
-        }
-      } catch {
-        // erro pontual de rede não deve interromper o polling
-      }
-    }, 4000);
-  };
-
-  const handleGerarPix = async () => {
+  const handlePagar = async () => {
     setProcessando(true);
     setErro(null);
     try {
-      const res = await fetch('/api/pagamento/pix', {
+      const res = await fetch('/api/pagamento/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ valor: valorTotal }),
+        body: JSON.stringify({
+          itens: itens.map((i) => ({ id: i.produto.id, quantidade: i.quantidade })),
+        }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Não foi possível gerar o Pix.');
-      setPix(data);
-      iniciarPolling(data.idPagamento);
-    } catch (e: any) {
-      setErro(e.message || 'Erro ao gerar pagamento.');
-    } finally {
+      if (!res.ok || !data.url) throw new Error(data.error || 'Não foi possível iniciar o pagamento.');
+
+      // Redireciona para o checkout seguro hospedado pela Stripe.
+      window.location.href = data.url;
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Erro ao iniciar o pagamento.');
       setProcessando(false);
     }
   };
 
-  const handleCopiar = async () => {
-    if (!pix) return;
-    await navigator.clipboard.writeText(pix.pixCopiaECola);
-    setCopiado(true);
-    setTimeout(() => setCopiado(false), 2000);
-  };
-
   return (
-    <div className="max-w-3xl mx-auto p-6 md:p-8 space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Finalizar Compra</h1>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 md:p-8">
+      <div className="space-y-4">
+        <Etapas atual={2} />
+        <h1 className="text-2xl font-bold text-slate-900">Finalizar Compra</h1>
+      </div>
 
-      <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-6">
-        <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase">Cliente</h2>
-          <p className="font-bold text-gray-900 mt-1">{usuario.nome} ({usuario.email})</p>
+      <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente</h2>
+            <p className="mt-1 font-bold text-slate-900">{usuario.nome}</p>
+            <p className="text-xs text-slate-500">{usuario.email}</p>
+          </div>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">
+            {usuario.nome?.[0]?.toUpperCase() ?? '?'}
+          </span>
         </div>
 
-        {!pix && (
-          <div className="border-t pt-4">
-            <h2 className="text-base font-bold text-gray-800 mb-3">Método de Pagamento</h2>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border-2 border-purple-500 bg-purple-50 text-purple-900 font-bold text-sm">
-                ⚡ PIX Instantâneo
-              </div>
-              <button
-                disabled
-                title="Requer integração com Checkout Bricks do Mercado Pago para tokenizar o cartão com segurança"
-                className="p-4 rounded-xl border-2 border-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed"
-              >
-                💳 Cartão (em breve)
-              </button>
-            </div>
+        <div className="space-y-3">
+          <h2 className="text-base font-bold text-slate-800">Resumo do pedido</h2>
+          <ul className="divide-y divide-slate-100 text-sm text-slate-700">
+            {itens.map(({ produto, quantidade }) => (
+              <li key={produto.id} className="flex justify-between py-2">
+                <span>
+                  {quantidade}x {produto.nome}
+                </span>
+                <span>R$ {(produto.preco * quantidade).toFixed(2)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-between border-t border-slate-200 pt-3 font-bold text-slate-900">
+            <span>Total</span>
+            <span className="text-violet-700">R$ {valorTotal.toFixed(2)}</span>
           </div>
-        )}
-
-        {pix && (
-          <div className="p-6 bg-gray-50 border border-gray-200 rounded-xl text-center space-y-4">
-            <img
-              src={`data:image/png;base64,${pix.qrCodeBase64}`}
-              alt="QR Code Pix"
-              className="w-48 h-48 mx-auto rounded-lg border border-gray-200 bg-white p-2"
-            />
-            <div className="space-y-2 text-left">
-              <p className="text-xs font-semibold text-gray-700">Pix Copia e Cola:</p>
-              <div className="flex gap-2">
-                <input readOnly value={pix.pixCopiaECola} className="flex-1 p-2 text-xs border border-gray-300 rounded-lg bg-white truncate" />
-                <button onClick={handleCopiar} className="px-3 py-2 bg-purple-600 text-white rounded-lg text-xs font-semibold hover:bg-purple-700 transition">
-                  {copiado ? 'Copiado!' : 'Copiar'}
-                </button>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500">Aguardando confirmação do pagamento...</p>
-          </div>
-        )}
-
-        {erro && <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">{erro}</div>}
-
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1">
-          <p className="font-bold">📍 Endereço para Retirada Presencial:</p>
-          <p>{ENDERECO_RETIRADA_FIXO.logradouro} - {ENDERECO_RETIRADA_FIXO.cidade}</p>
         </div>
 
-        {!pix && (
-          <button
-            onClick={handleGerarPix}
-            disabled={processando}
-            className="w-full py-3.5 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition disabled:opacity-50 text-base"
-          >
-            {processando ? 'Gerando Pix...' : `Gerar Pix e Pagar R$ ${valorTotal.toFixed(2)}`}
-          </button>
+        {erro && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{erro}</div>
         )}
+
+        <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          <p className="font-bold">📍 Endereço para retirada presencial:</p>
+          <p>
+            {ENDERECO_RETIRADA_FIXO.logradouro} – {ENDERECO_RETIRADA_FIXO.cidade}
+          </p>
+          <p className="text-amber-800">{ENDERECO_RETIRADA_FIXO.horarioAtendimento}</p>
+        </div>
+
+        <button
+          onClick={handlePagar}
+          disabled={processando}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-violet-600 py-3.5 text-base font-bold text-white transition hover:bg-violet-700 disabled:opacity-50"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          {processando ? 'Redirecionando...' : `Pagar R$ ${valorTotal.toFixed(2)}`}
+        </button>
+        <p className="text-center text-[11px] text-slate-500">
+          Pagamento processado com segurança pela Stripe (Pix ou cartão, conforme disponível).
+        </p>
       </div>
     </div>
   );

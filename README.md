@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CLC Store
 
-## Getting Started
+Loja de retirada presencial construída com Next.js (App Router), NextAuth com login Google,
+Firebase Firestore para persistência e Stripe para pagamento (modo de teste por padrão).
 
-First, run the development server:
+**Produção:** <https://clc-store2.vercel.app>
+
+## Funcionalidades
+
+- Catálogo e página de detalhe de produtos
+- Carrinho com controle de quantidade (persistido durante a navegação)
+- Login com Google (Auth.js / NextAuth)
+- Checkout com Stripe Checkout (Pix ou cartão, conforme disponível na conta)
+- Pedidos persistidos no Firestore com status (`pendente → pago → pronto → finalizado`)
+- Webhook assinado da Stripe para confirmar pagamentos mesmo com a aba fechada
+- Painel administrativo (produtos e pedidos) protegido por e-mail de administrador
+- Integração alternativa com Mercado Pago (Pix) em `app/api/pagamento/pix`
+
+## Stack
+
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · NextAuth 5 (beta) · Firebase Admin SDK · Stripe
+
+## Rodando localmente
 
 ```bash
+npm install
+copy .env.example .env.local   # preencha as variáveis
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Veja `.env.example`. Resumo:
 
-## Learn More
+| Variável | Uso |
+| --- | --- |
+| `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Login Google (Auth.js) |
+| `ADMIN_EMAILS` | E-mails (separados por vírgula) com acesso ao `/admin` |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firestore (Admin SDK) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENV` | Pagamento Stripe |
+| `MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_SECRET`, `MERCADO_PAGO_ENV` | Pagamento Mercado Pago (opcional) |
+| `NEXT_PUBLIC_APP_URL` | URL pública usada nos redirecionamentos de pagamento |
 
-To learn more about Next.js, take a look at the following resources:
+> Por padrão só credenciais de **teste** de pagamento são aceitas. Defina `STRIPE_ENV=production`
+> (ou `MERCADO_PAGO_ENV=production`) apenas quando for cobrar de verdade.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run dev     # servidor de desenvolvimento
+npm run build   # build de produção
+npm run start   # serve o build
+npm run lint    # ESLint
+```
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Instruções completas em [DEPLOY.md](DEPLOY.md) (Firebase, Stripe, Google OAuth e Vercel).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Segurança
+
+- Preço total sempre recalculado no servidor a partir do catálogo; o cliente nunca define o valor.
+- Pedidos só podem ser consultados pelo próprio usuário; admin exigido no servidor para o painel.
+- Firestore acessado somente pelo servidor (Admin SDK).
+- Webhooks de pagamento validados por assinatura.
+- Chaves de pagamento restritas ao modo de teste por padrão.
