@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="flex w-60 flex-col justify-between border-r border-slate-800 bg-slate-950 p-5 text-white">
         <div>
           <h2 className="text-lg font-black tracking-tight">
-            CLC<span className="text-violet-400">Admin</span>
+            CLC<span className="text-rose-400">Admin</span>
           </h2>
           <nav className="mt-8">
             <ul className="space-y-1 text-sm">

@@ -29,7 +29,7 @@ export default function Navbar() {
   const linkClasse = (href: string) =>
     `rounded-full px-3 py-2 text-sm font-medium transition ${
       pathname === href || pathname.startsWith(`${href}/`)
-        ? 'bg-violet-50 text-violet-700'
+        ? 'bg-rose-50 text-rose-700'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
@@ -37,7 +37,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="text-lg font-black tracking-tight text-slate-900">
-          CLC<span className="text-violet-600">Store</span>
+          CLC<span className="text-rose-600">Store</span>
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
@@ -56,7 +56,7 @@ export default function Navbar() {
             </svg>
             <span className="hidden sm:inline">Carrinho</span>
             {totalItens > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
                 {totalItens}
               </span>
             )}
@@ -66,7 +66,7 @@ export default function Navbar() {
             <div className="ml-1 flex items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3">
               <span
                 title={usuario.nome}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-100 text-xs font-bold text-rose-700"
               >
                 {iniciais}
               </span>
@@ -80,7 +80,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="ml-1 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-700"
+              className="ml-1 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
             >
               Entrar
             </Link>

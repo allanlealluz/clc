@@ -73,9 +73,9 @@ export default async function MeusPedidosPage({
 
       {pedidos?.length === 0 && (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-violet-50 text-3xl">📦</div>
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-3xl">📦</div>
           <p>Você ainda não tem pedidos.</p>
-          <Link href="/produtos" className="inline-block rounded-full bg-violet-600 px-5 py-2.5 font-semibold text-white transition hover:bg-violet-700">
+          <Link href="/produtos" className="inline-block rounded-full bg-rose-600 px-5 py-2.5 font-semibold text-white transition hover:bg-rose-700">
             Ver produtos
           </Link>
         </div>

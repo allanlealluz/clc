@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import { listarProdutos } from '@/lib/catalogo';
@@ -6,11 +8,21 @@ export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const produtos = (await listarProdutos()).slice(0, 3);
+  const temBanner = fs.existsSync(path.join(process.cwd(), 'public', 'banner.png'));
 
   return (
     <div>
+      {temBanner && (
+        <div className="mx-auto max-w-6xl px-6 pt-8 sm:pt-10">
+          <img
+            src="/banner.png"
+            alt="CLC Utilidades e Acessórios"
+            className="w-full rounded-3xl border border-rose-100 shadow-sm"
+          />
+        </div>
+      )}
       <section className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
-        <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+        <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
           Retirada presencial · Pix ou cartão
         </span>
         <h1 className="mt-6 max-w-2xl text-4xl font-black tracking-tight text-slate-900 sm:text-6xl">
@@ -22,7 +34,7 @@ export default async function HomePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href="/produtos"
-            className="rounded-full bg-violet-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700"
+            className="rounded-full bg-rose-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700"
           >
             Ver catálogo
           </Link>
@@ -52,7 +64,7 @@ export default async function HomePage() {
         <section className="mx-auto max-w-6xl px-6 pb-20">
           <div className="mb-6 flex items-end justify-between">
             <h2 className="text-xl font-bold text-slate-900">Destaques</h2>
-            <Link href="/produtos" className="text-sm font-semibold text-violet-600 hover:underline">
+            <Link href="/produtos" className="text-sm font-semibold text-rose-600 hover:underline">
               Ver tudo →
             </Link>
           </div>

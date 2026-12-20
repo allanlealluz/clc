@@ -5,8 +5,8 @@ import Footer from '@/components/Footer';
 import './globals.css';
 
 export const metadata = {
-  title: 'CLC Store',
-  description: 'Loja CLC — retirada presencial, pagamento com Pix ou cartão.',
+  title: 'CLC Utilidades e Acessórios',
+  description: 'Utilidades e acessórios com retirada presencial: beleza, praticidade e estilo em um só lugar.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

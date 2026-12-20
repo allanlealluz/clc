@@ -10,12 +10,12 @@ export default function CarrinhoPage() {
   if (itens.length === 0) {
     return (
       <div className="mx-auto max-w-md px-6 py-20 text-center">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-violet-50 text-4xl">🛒</div>
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-rose-50 text-4xl">🛒</div>
         <h1 className="text-2xl font-bold text-slate-900">Seu carrinho está vazio</h1>
         <p className="mt-2 text-slate-600">Navegue pelos produtos e adicione os itens desejados.</p>
         <Link
           href="/produtos"
-          className="mt-6 inline-block rounded-full bg-violet-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+          className="mt-6 inline-block rounded-full bg-rose-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-rose-700"
         >
           Ver produtos
         </Link>
@@ -52,7 +52,7 @@ export default function CarrinhoPage() {
                   <button
                     onClick={() => alterarQuantidade(produto.id, -1)}
                     aria-label="Diminuir quantidade"
-                    className="px-3 py-1.5 text-slate-600 hover:text-violet-700"
+                    className="px-3 py-1.5 text-slate-600 hover:text-rose-700"
                   >
                     −
                   </button>
@@ -60,7 +60,7 @@ export default function CarrinhoPage() {
                   <button
                     onClick={() => alterarQuantidade(produto.id, 1)}
                     aria-label="Aumentar quantidade"
-                    className="px-3 py-1.5 text-slate-600 hover:text-violet-700"
+                    className="px-3 py-1.5 text-slate-600 hover:text-rose-700"
                   >
                     +
                   </button>
@@ -101,12 +101,12 @@ export default function CarrinhoPage() {
 
           <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-lg font-bold text-slate-900">
             <span>Total:</span>
-            <span className="text-violet-700">R$ {valorTotal.toFixed(2)}</span>
+            <span className="text-rose-700">R$ {valorTotal.toFixed(2)}</span>
           </div>
 
           <Link
             href="/checkout"
-            className="block w-full rounded-full bg-violet-600 py-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
+            className="block w-full rounded-full bg-rose-600 py-3 text-center text-sm font-bold text-white transition hover:bg-rose-700"
           >
             Ir para o pagamento
           </Link>

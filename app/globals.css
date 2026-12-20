@@ -10,18 +10,18 @@
 
 body {
   background:
-    radial-gradient(1100px 500px at 100% -10%, rgb(237 233 254 / 0.7), transparent),
-    radial-gradient(900px 400px at -10% 20%, rgb(224 231 255 / 0.5), transparent),
+    radial-gradient(1100px 500px at 100% -10%, rgb(255 228 230 / 0.7), transparent),
+    radial-gradient(900px 400px at -10% 20%, rgb(252 231 243 / 0.5), transparent),
     #f8fafc;
   color: #0f172a;
 }
 
 ::selection {
-  background: #ddd6fe;
-  color: #2e1065;
+  background: #fecdd3;
+  color: #4c0519;
 }
 
 :focus-visible {
-  outline: 2px solid #7c3aed;
+  outline: 2px solid #e11d48;
   outline-offset: 2px;
 }

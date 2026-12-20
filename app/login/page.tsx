@@ -6,7 +6,7 @@ export default function LoginPage() {
   return (
     <div className="mx-auto my-16 max-w-md px-4">
       <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-2xl">🔐</div>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-2xl">🔐</div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Acesse sua conta</h1>
           <p className="mt-1 text-sm text-slate-500">Entre com sua conta Google para continuar.</p>

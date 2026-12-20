@@ -31,7 +31,7 @@ export default function ProdutoDetalhe({ produto }: { produto: Produto }) {
         <div className="flex flex-col justify-between gap-6">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">{produto.nome}</h1>
-            <p className="mt-2 text-3xl font-extrabold text-violet-700">R$ {produto.preco.toFixed(2)}</p>
+            <p className="mt-2 text-3xl font-extrabold text-rose-700">R$ {produto.preco.toFixed(2)}</p>
             <p className="mt-4 leading-relaxed text-slate-600">{produto.descricao}</p>
 
             <div className="mt-6 space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
@@ -42,7 +42,7 @@ export default function ProdutoDetalhe({ produto }: { produto: Produto }) {
               <p>
                 {ENDERECO_RETIRADA_FIXO.cidade} | CEP: {ENDERECO_RETIRADA_FIXO.cep}
               </p>
-              <p className="mt-2 text-xs font-semibold text-violet-700">🕒 {ENDERECO_RETIRADA_FIXO.horarioAtendimento}</p>
+              <p className="mt-2 text-xs font-semibold text-rose-700">🕒 {ENDERECO_RETIRADA_FIXO.horarioAtendimento}</p>
             </div>
           </div>
 
@@ -53,7 +53,7 @@ export default function ProdutoDetalhe({ produto }: { produto: Produto }) {
                 <button
                   onClick={() => setQtd((q) => Math.max(1, q - 1))}
                   aria-label="Diminuir quantidade"
-                  className="px-3 py-1.5 text-slate-600 hover:text-violet-700"
+                  className="px-3 py-1.5 text-slate-600 hover:text-rose-700"
                 >
                   −
                 </button>
@@ -61,7 +61,7 @@ export default function ProdutoDetalhe({ produto }: { produto: Produto }) {
                 <button
                   onClick={() => setQtd((q) => Math.min(99, q + 1))}
                   aria-label="Aumentar quantidade"
-                  className="px-3 py-1.5 text-slate-600 hover:text-violet-700"
+                  className="px-3 py-1.5 text-slate-600 hover:text-rose-700"
                 >
                   +
                 </button>
@@ -72,7 +72,7 @@ export default function ProdutoDetalhe({ produto }: { produto: Produto }) {
               <button
                 onClick={handleAdd}
                 className={`flex-1 rounded-full px-6 py-3 font-bold text-white transition ${
-                  adicionado ? 'bg-emerald-600' : 'bg-violet-600 hover:bg-violet-700'
+                  adicionado ? 'bg-emerald-600' : 'bg-rose-600 hover:bg-rose-700'
                 }`}
               >
                 {adicionado ? '✓ Adicionado!' : 'Adicionar ao carrinho'}

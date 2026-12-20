@@ -19,7 +19,7 @@ function Etapas({ atual }: { atual: 1 | 2 }) {
             <span
               className={`flex h-6 w-6 items-center justify-center rounded-full ${
                 ativa
-                  ? 'bg-violet-600 text-white'
+                  ? 'bg-rose-600 text-white'
                   : concluida
                     ? 'bg-emerald-100 text-emerald-700'
                     : 'bg-slate-100 text-slate-400'
@@ -46,12 +46,12 @@ export default function CheckoutPage() {
   if (!usuario) {
     return (
       <div className="mx-auto my-16 max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-50 text-2xl">🔐</div>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-2xl">🔐</div>
         <h2 className="text-xl font-bold text-slate-900">Entre para continuar</h2>
         <p className="text-sm text-slate-600">Você precisa estar logado para realizar o pagamento.</p>
         <Link
           href="/login"
-          className="block w-full rounded-full bg-violet-600 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+          className="block w-full rounded-full bg-rose-600 py-3 text-sm font-bold text-white transition hover:bg-rose-700"
         >
           Ir para login
         </Link>
@@ -62,12 +62,12 @@ export default function CheckoutPage() {
   if (itens.length === 0) {
     return (
       <div className="mx-auto my-16 max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-50 text-2xl">🛒</div>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-2xl">🛒</div>
         <h2 className="text-xl font-bold text-slate-900">Carrinho vazio</h2>
         <p className="text-sm text-slate-600">Adicione produtos ao carrinho antes de finalizar a compra.</p>
         <Link
           href="/produtos"
-          className="block w-full rounded-full bg-violet-600 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+          className="block w-full rounded-full bg-rose-600 py-3 text-sm font-bold text-white transition hover:bg-rose-700"
         >
           Ver produtos
         </Link>
@@ -111,7 +111,7 @@ export default function CheckoutPage() {
             <p className="mt-1 font-bold text-slate-900">{usuario.nome}</p>
             <p className="text-xs text-slate-500">{usuario.email}</p>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-sm font-bold text-rose-700">
             {usuario.nome?.[0]?.toUpperCase() ?? '?'}
           </span>
         </div>
@@ -130,7 +130,7 @@ export default function CheckoutPage() {
           </ul>
           <div className="flex justify-between border-t border-slate-200 pt-3 font-bold text-slate-900">
             <span>Total</span>
-            <span className="text-violet-700">R$ {valorTotal.toFixed(2)}</span>
+            <span className="text-rose-700">R$ {valorTotal.toFixed(2)}</span>
           </div>
         </div>
 
@@ -149,7 +149,7 @@ export default function CheckoutPage() {
         <button
           onClick={handlePagar}
           disabled={processando}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-violet-600 py-3.5 text-base font-bold text-white transition hover:bg-violet-700 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-rose-600 py-3.5 text-base font-bold text-white transition hover:bg-rose-700 disabled:opacity-50"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect x="3" y="11" width="18" height="11" rx="2" />
